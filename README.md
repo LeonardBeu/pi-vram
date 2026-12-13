@@ -1,16 +1,16 @@
 # pi-vram-extension
 
-Footer widget for the [pi coding agent](https://github.com/earendil-works/pi) that shows how much GPU VRAM is in use, so you can see at a glance what your **local models** are eating while you work.
+Footer widget for the [pi coding agent](https://github.com/earendil-works/pi) that shows how much GPU VRAM and system RAM is in use, so you can see at a glance what your **local models** are eating while you work.
 
-If you run local LLMs (llama.cpp, vLLM, LM Studio, Ollama, …) on the same machine as pi, this tells you exactly how full your card is:
+If you run local LLMs (llama.cpp, vLLM, LM Studio, Ollama, …) on the same machine as pi, this tells you exactly how full your card and memory are:
 
 ```
-VRAM 10.8GB/16.3GB
+VRAM 10.8GB/16.3GB · RAM 12.1GB/31.6GB
 ```
 
-- Refreshes every 5 seconds via `nvidia-smi` (NVIDIA only)
-- Multi-GPU systems show one reading per GPU, space separated
-- Color changes with load on the hottest GPU: normal below 80%, warning at 80%+, red at 95%+ — so you know when your model is about to OOM
+- Refreshes every 5 seconds via `nvidia-smi` (NVIDIA only) for VRAM and Node's `os` module for RAM
+- Multi-GPU systems show one VRAM reading per GPU, space separated
+- Color changes with load on the hottest GPU or system RAM: normal below 80%, warning at 80%+, red at 95%+ — so you know when your model is about to OOM
 - If `nvidia-smi` is missing or fails (no NVIDIA GPU), the status line simply hides — no errors shown
 - Zero runtime dependencies
 

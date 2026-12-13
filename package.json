@@ -1,7 +1,7 @@
 {
   "name": "pi-vram-extension",
   "version": "0.1.1",
-  "description": "Pi coding agent extension: shows current GPU VRAM usage in the footer (e.g. VRAM 10.8GB/16.3GB)",
+  "description": "Pi coding agent extension: shows current GPU VRAM and system RAM usage in the footer (e.g. VRAM 10.8GB/16.3GB · RAM 12.1GB/31.6GB)",
   "keywords": ["pi-package"],
   "license": "MIT",
   "files": [

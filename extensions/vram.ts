@@ -1,8 +1,9 @@
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { execFile } from "node:child_process";
+import { totalmem, freemem } from "node:os";
 
 const REFRESH_MS = 5000;
-const STATUS_KEY = "vram";
+const STATUS_KEY = "mem";
 
 /** Query all GPUs. Returns raw CSV or null if nvidia-smi is missing/fails. */
 function queryVram(): Promise<string | null> {
@@ -48,15 +49,27 @@ export default function (pi: ExtensionAPI) {
 		timer = undefined;
 	}
 
+	function formatGiB(bytes: number): string {
+		return `${(bytes / 1024 ** 3).toFixed(1)}GB`;
+	}
+
 	async function refresh(ctx: ExtensionContext) {
 		const csv = await queryVram();
 		if (!ctx.hasUI || ctx.mode !== "tui") return; // headless mode, nothing to show
 		ctx.ui.setStatus(STATUS_KEY, undefined);
 		const info = csv ? parseVram(csv) : undefined;
-		if (info) {
-			const color = info.pct >= 0.95 ? "error" : info.pct >= 0.8 ? "warning" : "muted";
-			ctx.ui.setStatus(STATUS_KEY, ctx.ui.theme.fg(color, `VRAM ${info.parts.join(" ")}`));
-		}
+		if (!info) return;
+
+		const usedBytes = totalmem() - freemem();
+		const ramUsed = formatGiB(usedBytes);
+		const ramTotal = formatGiB(totalmem());
+		const ramPct = totalmem() > 0 ? usedBytes / totalmem() : 0;
+
+		// Color by the hottest of GPU VRAM and system RAM usage.
+		const pct = Math.max(info.pct, ramPct);
+		const color = pct >= 0.95 ? "error" : pct >= 0.8 ? "warning" : "muted";
+		const text = `VRAM ${info.parts.join(" ")} \u00b7 RAM ${ramUsed}/${ramTotal}`;
+		ctx.ui.setStatus(STATUS_KEY, ctx.ui.theme.fg(color, text));
 	}
 
 	pi.on("session_start", async (_event, ctx) => {
